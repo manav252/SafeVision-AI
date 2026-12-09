@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
@@ -29,7 +29,7 @@ def safety_report(db: Session = Depends(get_db), _: User = Depends(current_user)
     alerts = db.query(Alert).order_by(Alert.created_at.desc()).limit(100).all()
     open_alerts = [alert for alert in alerts if alert.status == AlertStatus.open]
     return SafetyReport(
-        generated_at=datetime.utcnow(),
+        generated_at=datetime.now(timezone.utc),
         events=summarize_events(events),
         alerts=summarize_alerts(alerts),
         recent_events=events[:20],
