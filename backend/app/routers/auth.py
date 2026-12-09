@@ -3,6 +3,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from ..database import get_db
+from ..dependencies import optional_current_user
 from ..models import User, UserRole
 from ..schemas import Token, UserCreate, UserRead
 from ..security import create_access_token, hash_password, verify_password
@@ -11,13 +12,29 @@ router = APIRouter()
 
 
 @router.post("/register", response_model=UserRead)
-def register_user(payload: UserCreate, db: Session = Depends(get_db)) -> User:
+def register_user(
+    payload: UserCreate,
+    db: Session = Depends(get_db),
+    requester: User | None = Depends(optional_current_user),
+) -> User:
     if db.query(User).filter(User.email == payload.email).first():
         raise HTTPException(status_code=409, detail="Email already registered")
+
+    role = payload.role or UserRole.viewer
+    # Self-registration only creates viewers. Elevated roles need an admin token,
+    # except for the very first account, which bootstraps the installation.
+    is_first_user = db.query(User).first() is None
+    if role != UserRole.viewer and not is_first_user:
+        if requester is None or requester.role != UserRole.admin:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only an admin can create users with elevated roles",
+            )
+
     user = User(
         email=payload.email,
         full_name=payload.full_name,
-        role=payload.role or UserRole.viewer,
+        role=role,
         hashed_password=hash_password(payload.password),
     )
     db.add(user)

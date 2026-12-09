@@ -118,3 +118,37 @@ def test_reports_api_returns_export_ready_json(client, auth_headers):
     assert body["events"]["total_events"] == 1
     assert body["alerts"]["total_alerts"] == 1
     assert body["recent_events"]
+
+
+def _register(client, email, role, headers=None):
+    return client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "full_name": "Test User", "password": "ChangeMe123", "role": role},
+        headers=headers or {},
+    )
+
+
+def test_self_registration_cannot_claim_admin(client, auth_headers):
+    response = _register(client, "intruder@example.com", "admin")
+    assert response.status_code == 403
+
+
+def test_self_registration_as_viewer_is_allowed(client, auth_headers):
+    response = _register(client, "viewer@example.com", "viewer")
+    assert response.status_code == 200
+    assert response.json()["role"] == "viewer"
+
+
+def test_admin_can_create_safety_officer(client, auth_headers):
+    response = _register(client, "officer@example.com", "safety_officer", headers=auth_headers)
+    assert response.status_code == 200
+    assert response.json()["role"] == "safety_officer"
+
+
+def test_non_admin_cannot_create_elevated_users(client, auth_headers):
+    _register(client, "viewer2@example.com", "viewer")
+    login = client.post("/api/v1/auth/login", data={"username": "viewer2@example.com", "password": "ChangeMe123"})
+    viewer_headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    response = _register(client, "sneaky@example.com", "operator", headers=viewer_headers)
+    assert response.status_code == 403

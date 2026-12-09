@@ -7,6 +7,7 @@ from .models import User, UserRole
 from .security import decode_token
 
 bearer_scheme = HTTPBearer()
+optional_bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def current_user(
@@ -31,3 +32,18 @@ def require_roles(*roles: UserRole):
 
     return checker
 
+
+
+def optional_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Security(optional_bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Return the authenticated user if a valid token was sent, otherwise None."""
+    if credentials is None:
+        return None
+    try:
+        payload = decode_token(credentials.credentials)
+    except ValueError:
+        return None
+    user = db.query(User).filter(User.email == payload.get("sub")).first()
+    return user if user and user.is_active else None
