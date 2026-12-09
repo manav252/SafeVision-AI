@@ -1,11 +1,16 @@
 import enum
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, DateTime, Enum, Float, ForeignKey, Integer, JSON, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
+
+
+def utc_now() -> datetime:
+    """Current UTC time as a naive datetime, matching the timezone-less DateTime columns."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class UserRole(str, enum.Enum):
@@ -41,7 +46,7 @@ class User(Base):
     role: Mapped[UserRole] = mapped_column(Enum(UserRole, values_callable=enum_values), default=UserRole.viewer)
     hashed_password: Mapped[str] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
 
 class Camera(Base):
@@ -53,8 +58,8 @@ class Camera(Base):
     zone_name: Mapped[str] = mapped_column(String(120), default="Pending Setup")
     status: Mapped[str] = mapped_column(String(40), default="Pending Setup")
     restricted_zone: Mapped[dict | None] = mapped_column(JSON, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, onupdate=utc_now)
 
     events: Mapped[list["SafetyEvent"]] = relationship(back_populates="camera")
 
@@ -72,7 +77,7 @@ class SafetyEvent(Base):
     worker_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
     evidence_uri: Mapped[str | None] = mapped_column(Text, nullable=True)
     metadata_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, index=True)
 
     camera: Mapped[Camera | None] = relationship(back_populates="events")
     alert: Mapped["Alert | None"] = relationship(back_populates="event")
@@ -88,8 +93,8 @@ class Alert(Base):
     status: Mapped[AlertStatus] = mapped_column(Enum(AlertStatus, values_callable=enum_values), default=AlertStatus.open)
     assigned_to: Mapped[str | None] = mapped_column(String(255), nullable=True)
     response_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, onupdate=utc_now)
 
     event: Mapped[SafetyEvent] = relationship(back_populates="alert")
 
@@ -106,4 +111,4 @@ class PlantSignal(Base):
     permit_type: Mapped[str | None] = mapped_column(String(120), nullable=True)
     equipment_status: Mapped[str | None] = mapped_column(String(160), nullable=True)
     shift_status: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, index=True)
