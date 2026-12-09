@@ -29,6 +29,10 @@ curl -X POST http://localhost:8000/api/v1/auth/register \
 
 If the user already exists, continue to login.
 
+Only the first account on a fresh database can pick any role. After that, self-registration
+creates `viewer` accounts; `operator`, `safety_officer` and `admin` accounts must be created by
+an admin by sending the same request with `-H "Authorization: Bearer $ADMIN_TOKEN"`.
+
 ## 2. Login
 
 ```bash

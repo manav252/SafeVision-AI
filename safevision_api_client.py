@@ -75,6 +75,12 @@ class SafeVisionApiClient:
             },
             timeout=self.timeout_seconds,
         )
+        if response.status_code == 403:
+            raise RuntimeError(
+                f"The backend refused to create the sync user {self.email} with the operator role. "
+                "Ask an admin to create it (POST /api/v1/auth/register with an admin token), "
+                "then set SAFEVISION_API_EMAIL and SAFEVISION_API_PASSWORD to its credentials."
+            )
         if response.status_code not in {200, 409}:
             response.raise_for_status()
 

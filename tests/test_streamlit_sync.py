@@ -37,3 +37,19 @@ def test_ppe_violation_maps_to_ppe_status():
     assert helmet_payload["ppe_status"]["vest"] is True
     assert vest_payload["ppe_status"]["helmet"] is True
     assert vest_payload["ppe_status"]["vest"] is False
+
+
+def test_sync_client_explains_refused_registration(monkeypatch):
+    import pytest
+
+    import safevision_api_client as client_module
+
+    class Refused:
+        status_code = 403
+
+    monkeypatch.setattr(client_module.requests, "post", lambda *args, **kwargs: Refused())
+    client = client_module.SafeVisionApiClient.__new__(client_module.SafeVisionApiClient)
+    client.base_url, client.email, client.password, client.timeout_seconds = "http://api", "sync@x.io", "pw", 5
+
+    with pytest.raises(RuntimeError, match="admin"):
+        client._register_service_user()
