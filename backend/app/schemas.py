@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from .models import AlertSeverity, AlertStatus, UserRole
 
@@ -25,8 +25,7 @@ class UserRead(BaseModel):
     role: UserRole
     is_active: bool
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CameraCreate(BaseModel):
@@ -41,8 +40,7 @@ class CameraRead(CameraCreate):
     status: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SafetyEventCreate(BaseModel):
@@ -61,8 +59,7 @@ class SafetyEventRead(SafetyEventCreate):
     risk_score: int
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AlertRead(BaseModel):
@@ -75,8 +72,7 @@ class AlertRead(BaseModel):
     response_notes: str | None = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PlantSignalCreate(BaseModel):
