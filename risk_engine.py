@@ -99,7 +99,8 @@ class RiskEngine:
             return RiskResult(score=0, level="LOW", violations=[])
 
         readings = gas_context.get("readings", {})
-        active_work = bool(gas_context.get("maintenance_active")) or gas_context.get("permit_type") != "None"
+        permit_type = gas_context.get("permit_type") or "None"
+        active_work = bool(gas_context.get("maintenance_active")) or permit_type != "None"
         fire_detected = bool(gas_context.get("fire_detected", False))
         equipment_status = gas_context.get("equipment_status", "Normal")
         shift_phase = gas_context.get("shift_phase", "Stable operations")
