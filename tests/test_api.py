@@ -211,3 +211,13 @@ def test_dashboard_total_events_is_not_capped(client, auth_headers):
     body = client.get("/api/v1/dashboard/summary", headers=auth_headers).json()
     assert body["total_events"] == 260
     assert len(body["recent_incidents"]) == 10
+
+
+def test_acknowledged_alerts_stay_active_until_resolved(client, auth_headers):
+    alert_id = _open_alert(client, auth_headers)
+
+    client.patch(f"/api/v1/alerts/{alert_id}/acknowledge", headers=auth_headers)
+    assert client.get("/api/v1/dashboard/summary", headers=auth_headers).json()["active_alerts"] == 1
+
+    client.patch(f"/api/v1/alerts/{alert_id}/resolve", json={"response_notes": "Cleared"}, headers=auth_headers)
+    assert client.get("/api/v1/dashboard/summary", headers=auth_headers).json()["active_alerts"] == 0

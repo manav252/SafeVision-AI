@@ -13,7 +13,7 @@ router = APIRouter()
 @router.get("/summary", response_model=DashboardSummary)
 def dashboard_summary(db: Session = Depends(get_db), _: User = Depends(current_user)) -> DashboardSummary:
     events = db.query(SafetyEvent).order_by(SafetyEvent.created_at.desc()).limit(250).all()
-    active_alerts = db.query(Alert).filter(Alert.status == AlertStatus.open).count()
+    active_alerts = db.query(Alert).filter(Alert.status != AlertStatus.resolved).count()
     return DashboardSummary(
         total_events=db.query(SafetyEvent).count(),
         active_alerts=active_alerts,
