@@ -62,6 +62,10 @@ class SafetyEventRead(SafetyEventCreate):
     model_config = ConfigDict(from_attributes=True)
 
 
+class AlertResolve(BaseModel):
+    response_notes: str = Field(min_length=1, max_length=2000)
+
+
 class AlertRead(BaseModel):
     id: UUID
     event_id: UUID

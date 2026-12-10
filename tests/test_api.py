@@ -152,3 +152,46 @@ def test_non_admin_cannot_create_elevated_users(client, auth_headers):
 
     response = _register(client, "sneaky@example.com", "operator", headers=viewer_headers)
     assert response.status_code == 403
+
+
+def _open_alert(client, headers):
+    client.post(
+        "/api/v1/events/",
+        json={"zone_name": "Zone B", "event_type": "gas_permit_risk", "message": "Gas elevated during permit"},
+        headers=headers,
+    )
+    return client.get("/api/v1/alerts/", headers=headers).json()[0]["id"]
+
+
+def test_safety_officer_can_resolve_alert_with_notes(client, auth_headers):
+    alert_id = _open_alert(client, auth_headers)
+
+    resolved = client.patch(
+        f"/api/v1/alerts/{alert_id}/resolve",
+        json={"response_notes": "Area ventilated and re-tested"},
+        headers=auth_headers,
+    )
+
+    assert resolved.status_code == 200
+    assert resolved.json()["status"] == "RESOLVED"
+    assert resolved.json()["response_notes"] == "Area ventilated and re-tested"
+    open_alerts = client.get("/api/v1/alerts/?status=OPEN", headers=auth_headers).json()
+    assert alert_id not in {alert["id"] for alert in open_alerts}
+
+
+def test_resolving_twice_or_without_notes_is_rejected(client, auth_headers):
+    alert_id = _open_alert(client, auth_headers)
+
+    assert client.patch(f"/api/v1/alerts/{alert_id}/resolve", json={"response_notes": ""}, headers=auth_headers).status_code == 422
+    assert client.patch(f"/api/v1/alerts/{alert_id}/resolve", json={"response_notes": "done"}, headers=auth_headers).status_code == 200
+    assert client.patch(f"/api/v1/alerts/{alert_id}/resolve", json={"response_notes": "again"}, headers=auth_headers).status_code == 409
+
+
+def test_viewer_cannot_resolve_alerts(client, auth_headers):
+    alert_id = _open_alert(client, auth_headers)
+    _register(client, "watcher@example.com", "viewer")
+    login = client.post("/api/v1/auth/login", data={"username": "watcher@example.com", "password": "ChangeMe123"})
+    viewer_headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    response = client.patch(f"/api/v1/alerts/{alert_id}/resolve", json={"response_notes": "x"}, headers=viewer_headers)
+    assert response.status_code == 403

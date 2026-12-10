@@ -97,6 +97,16 @@ Response:
 
 `PATCH /alerts/{alert_id}/acknowledge`
 
+`PATCH /alerts/{alert_id}/resolve` (admin or safety officer)
+
+```json
+{
+  "response_notes": "Ventilation increased, permit paused, area re-tested at 4% LEL."
+}
+```
+
+Returns `409` if the alert is already resolved.
+
 ## Detection
 
 ### Create Detection Event
