@@ -10,6 +10,26 @@ SafeVision AI is an industrial safety intelligence platform that combines CCTV a
 
 **Live Demo:** [safevision-ai-manav25.streamlit.app](https://safevision-ai-manav25.streamlit.app)
 
+![SafeVision AI live operations dashboard](screenshots/streamlit-live-dashboard.png)
+
+## Quick Start
+
+Run the dashboard, API and PostgreSQL together with Docker Compose:
+
+```bash
+git clone https://github.com/manav252/SafeVision-AI.git
+cd SafeVision-AI
+cp .env.example .env   # then set JWT_SECRET_KEY to a random 32+ character string
+docker compose up --build
+```
+
+- Dashboard: http://localhost:8501
+- API docs: http://localhost:8000/docs
+
+Upload `sample_videos/factory_demonstration.mp4` in the dashboard to see zone, PPE and gas alerts
+on real footage. To run pieces without Docker, see [Run Live Dashboard Locally](#run-live-dashboard-locally)
+and [Run Backend Locally](#run-backend-locally).
+
 The repository includes two demo surfaces:
 
 - **Website demo:** React + Vite landing page for Vercel deployment.
