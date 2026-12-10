@@ -348,6 +348,7 @@ SafeVision-AI/
 ├── models/                    # YOLO model files
 ├── sample_videos/             # Demo CCTV footage
 ├── requirements.txt           # Streamlit/Python dependencies
+├── requirements-vision.txt    # Optional YOLO/PyTorch extras for detection
 ├── requirements-backend.txt   # FastAPI/backend dependencies
 ├── requirements-dev.txt       # Backend test dependencies
 ├── package.json               # React/Vite dependencies
@@ -375,6 +376,17 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+`requirements.txt` keeps the install light, so it does not include YOLO. To turn on person and
+PPE detection, install the vision extras instead (this pulls in PyTorch):
+
+```bash
+pip install -r requirements-vision.txt
+```
+
+The first run downloads `yolov8n.pt` into `models/`. Put a custom PPE model at
+`models/ppe_yolov8.pt` to use it instead of the color heuristics (see
+[docs/ppe_model_training.md](docs/ppe_model_training.md)).
 
 ## Run Backend Locally
 
