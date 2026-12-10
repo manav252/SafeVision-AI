@@ -1759,7 +1759,7 @@ def render_workflow_strip() -> None:
 
 
 def render_sidebar_status(detector: SafetyDetector, gas_context: dict) -> None:
-    mode = "Vision analytics active" if detector.fallback_mode else "PPE model active"
+    mode = detector.mode_label
     gas_status = gas_status_text(gas_context)
     biometric = "Disabled" if gas_context.get("fire_detected") else "Normal"
     st.markdown(
@@ -2085,7 +2085,7 @@ def build_agent_trace(
 ) -> list[tuple[str, str, str]]:
     alert_types = {row.get("violation_type") for row in violation_log}
     status = gas_status_text(gas_context)
-    ppe_mode = "PPE compliance analytics active" if detector.fallback_mode else "PPE model active"
+    ppe_mode = detector.mode_label
     gas_signal = "hazardous gas trend detected" if gas_elevated(gas_context) else "gas readings within configured limits"
     permit = gas_context.get("permit_type", "None") if gas_context else "None"
     active_work = gas_context.get("maintenance_active") if gas_context else False

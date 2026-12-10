@@ -49,6 +49,15 @@ class SafetyDetector:
         self.person_model = YOLO(str(self.fallback_model_path)) if self.model_available else None
         self.ppe_model = None if self.fallback_mode else YOLO(str(self.custom_model_path))
 
+    @property
+    def mode_label(self) -> str:
+        """Human-readable detection mode for the dashboard."""
+        if not self.model_available:
+            return "Detection unavailable: install ultralytics"
+        if self.fallback_mode:
+            return "Person model + PPE heuristics"
+        return "PPE model active"
+
     def _select_device(self) -> str:
         if torch is not None and torch.backends.mps.is_available():
             return "mps"
