@@ -15,7 +15,7 @@ def dashboard_summary(db: Session = Depends(get_db), _: User = Depends(current_u
     events = db.query(SafetyEvent).order_by(SafetyEvent.created_at.desc()).limit(250).all()
     active_alerts = db.query(Alert).filter(Alert.status == AlertStatus.open).count()
     return DashboardSummary(
-        total_events=len(events),
+        total_events=db.query(SafetyEvent).count(),
         active_alerts=active_alerts,
         risk_distribution=build_risk_distribution(events),
         recent_incidents=events[:10],

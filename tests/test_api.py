@@ -195,3 +195,19 @@ def test_viewer_cannot_resolve_alerts(client, auth_headers):
 
     response = client.patch(f"/api/v1/alerts/{alert_id}/resolve", json={"response_notes": "x"}, headers=viewer_headers)
     assert response.status_code == 403
+
+
+def test_dashboard_total_events_is_not_capped(client, auth_headers):
+    from backend.app.database import SessionLocal
+    from backend.app.models import AlertSeverity, SafetyEvent
+
+    with SessionLocal() as db:
+        db.add_all(
+            SafetyEvent(zone_name="Zone A", event_type="test", message="m", severity=AlertSeverity.low, risk_score=5)
+            for _ in range(260)
+        )
+        db.commit()
+
+    body = client.get("/api/v1/dashboard/summary", headers=auth_headers).json()
+    assert body["total_events"] == 260
+    assert len(body["recent_incidents"]) == 10
