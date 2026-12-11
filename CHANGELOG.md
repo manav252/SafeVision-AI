@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed a 0 % oxygen (or any zero gas) reading being synced to the backend as normal air (20.9 %).
+- Backend sync now logs in again when its token expires instead of pausing until restart, and no longer resends detections that were already accepted when a later one fails.
+- `PATCH /cameras/{id}/zone` takes only `zone_name` and `restricted_zone`; it no longer requires a camera name it ignored. Added camera API tests and docs.
 - Self-registration now creates viewer accounts only; elevated roles need an admin token (the first account on a new install can still choose its role).
 - Added `PATCH /alerts/{id}/resolve`; acknowledged alerts count as active until resolved.
 - Fixed the dashboard event total stopping at 250 and `updated_at` never changing on cameras and alerts.
