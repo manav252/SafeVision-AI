@@ -71,3 +71,58 @@ def test_sync_client_explains_refused_registration(monkeypatch):
 
     with pytest.raises(RuntimeError, match="admin"):
         client._register_service_user()
+
+
+class _Response:
+    def __init__(self, status_code, body=None):
+        self.status_code = status_code
+        self._body = body or {}
+
+    def json(self):
+        return self._body
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise RuntimeError(f"HTTP {self.status_code}")
+
+
+class _FakeBackend:
+    """Stands in for requests.post: issues numbered tokens and accepts only the newest one."""
+
+    def __init__(self, fail_rows=()):
+        self.tokens = 0
+        self.detections = []
+        self.fail_rows = set(fail_rows)
+
+    def post(self, url, json=None, data=None, headers=None, timeout=None):
+        if url.endswith("/auth/register"):
+            return _Response(409)
+        if url.endswith("/auth/login"):
+            self.tokens += 1
+            return _Response(200, {"access_token": f"token-{self.tokens}"})
+        if headers["Authorization"] != f"Bearer token-{self.tokens}":
+            return _Response(401)
+        if json["metadata"]["frame"] in self.fail_rows:
+            return _Response(500)
+        self.detections.append(json["metadata"]["frame"])
+        return _Response(200)
+
+
+def _client(monkeypatch, backend):
+    import safevision_api_client as client_module
+
+    monkeypatch.setattr(client_module.requests, "post", backend.post)
+    monkeypatch.setenv("SAFEVISION_BACKEND_SYNC", "true")
+    return client_module.SafeVisionApiClient(base_url="http://api", email="sync@x.io", password="pw")
+
+
+def test_sync_logs_in_again_when_the_token_has_expired(monkeypatch):
+    backend = _FakeBackend()
+    client = _client(monkeypatch, backend)
+    assert client.sync_events([{"frame": 1}]).synced == 1
+
+    backend.tokens += 1  # the server no longer accepts the client's token
+    result = client.sync_events([{"frame": 2}, {"frame": 3}])
+
+    assert result.synced == 2 and result.error is None
+    assert backend.detections == [1, 2, 3]

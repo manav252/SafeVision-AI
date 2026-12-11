@@ -35,19 +35,26 @@ class SafeVisionApiClient:
         if not self.enabled() or not rows:
             return SyncResult()
 
-        token = self._ensure_token()
-        headers = {"Authorization": f"Bearer {token}"}
         result = SyncResult(attempted=len(rows))
         for row in rows:
-            response = requests.post(
-                f"{self.base_url}/api/v1/detection/",
-                json=build_detection_payload(row, gas_context),
-                headers=headers,
-                timeout=self.timeout_seconds,
-            )
+            payload = build_detection_payload(row, gas_context)
+            response = self._post_detection(payload)
+            if response.status_code == 401:
+                # Tokens expire (60 minutes by default) but the dashboard keeps one client for
+                # its whole run: log in again once instead of failing every sync from then on.
+                self._token = None
+                response = self._post_detection(payload)
             response.raise_for_status()
             result.synced += 1
         return result
+
+    def _post_detection(self, payload: dict) -> requests.Response:
+        return requests.post(
+            f"{self.base_url}/api/v1/detection/",
+            json=payload,
+            headers={"Authorization": f"Bearer {self._ensure_token()}"},
+            timeout=self.timeout_seconds,
+        )
 
     def _ensure_token(self) -> str:
         if not self.password:
