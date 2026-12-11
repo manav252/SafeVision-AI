@@ -38,13 +38,19 @@ class SafeVisionApiClient:
         result = SyncResult(attempted=len(rows))
         for row in rows:
             payload = build_detection_payload(row, gas_context)
-            response = self._post_detection(payload)
-            if response.status_code == 401:
-                # Tokens expire (60 minutes by default) but the dashboard keeps one client for
-                # its whole run: log in again once instead of failing every sync from then on.
-                self._token = None
+            try:
                 response = self._post_detection(payload)
-            response.raise_for_status()
+                if response.status_code == 401:
+                    # Tokens expire (60 minutes by default) but the dashboard keeps one client for
+                    # its whole run: log in again once instead of failing every sync from then on.
+                    self._token = None
+                    response = self._post_detection(payload)
+                response.raise_for_status()
+            except Exception as exc:
+                # Stop at the first failure but report the rows already sent: the caller only
+                # resends rows after `synced`, so raising here would send those again.
+                result.error = f"Backend sync paused: {exc}"
+                break
             result.synced += 1
         return result
 

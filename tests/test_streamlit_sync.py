@@ -126,3 +126,14 @@ def test_sync_logs_in_again_when_the_token_has_expired(monkeypatch):
 
     assert result.synced == 2 and result.error is None
     assert backend.detections == [1, 2, 3]
+
+
+def test_failed_row_does_not_lose_count_of_rows_already_sent(monkeypatch):
+    backend = _FakeBackend(fail_rows={3})
+    client = _client(monkeypatch, backend)
+
+    result = client.sync_events([{"frame": 1}, {"frame": 2}, {"frame": 3}, {"frame": 4}])
+
+    assert result.synced == 2
+    assert "500" in result.error
+    assert backend.detections == [1, 2]
