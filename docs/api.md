@@ -65,9 +65,32 @@ Response:
 }
 ```
 
+A camera with a `restricted_zone` is created with status `Configured`, otherwise `Pending Setup`.
+Admins and safety officers only.
+
 ### List Cameras
 
 `GET /cameras/`
+
+Newest first. Any signed-in user.
+
+### Update Camera Zone
+
+`PATCH /cameras/{camera_id}/zone`
+
+```json
+{
+  "zone_name": "Zone A",
+  "restricted_zone": {
+    "type": "polygon",
+    "points": [[120, 260], [420, 260], [420, 520], [120, 520]]
+  }
+}
+```
+
+Only the zone changes; the camera's name and stream URL are kept. Leaving out
+`restricted_zone` clears it and sets the status back to `Pending Setup`. Admins and safety
+officers only; `404` if the camera does not exist.
 
 ## Safety Events
 
