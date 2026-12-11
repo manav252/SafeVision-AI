@@ -1,3 +1,5 @@
+import uuid
+
 ZONE = {"type": "polygon", "points": [[120, 260], [420, 260], [420, 520], [120, 520]]}
 
 
@@ -36,3 +38,26 @@ def test_viewers_can_list_but_not_add_cameras(client, auth_headers):
     assert _create(client, headers).status_code == 403
     assert client.get("/api/v1/cameras/", headers=headers).status_code == 200
     assert client.get("/api/v1/cameras/").status_code in (401, 403)  # no token
+
+
+def test_zone_update_needs_only_zone_fields(client, auth_headers):
+    camera = _create(client, auth_headers, stream_url="rtsp://camera.local/a").json()
+    response = client.patch(
+        f"/api/v1/cameras/{camera['id']}/zone",
+        json={"zone_name": "Zone A", "restricted_zone": ZONE},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["zone_name"] == "Zone A" and body["status"] == "Configured"
+    assert body["name"] == "CCTV-1" and body["stream_url"] == "rtsp://camera.local/a"
+
+    cleared = client.patch(
+        f"/api/v1/cameras/{camera['id']}/zone", json={"zone_name": "Zone A"}, headers=auth_headers
+    )
+    assert cleared.json()["status"] == "Pending Setup"
+
+
+def test_zone_update_of_unknown_camera_is_404(client, auth_headers):
+    response = client.patch(f"/api/v1/cameras/{uuid.uuid4()}/zone", json={"zone_name": "Zone A"}, headers=auth_headers)
+    assert response.status_code == 404

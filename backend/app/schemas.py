@@ -35,6 +35,11 @@ class CameraCreate(BaseModel):
     restricted_zone: dict | None = None
 
 
+class CameraZoneUpdate(BaseModel):
+    zone_name: str
+    restricted_zone: dict | None = None
+
+
 class CameraRead(CameraCreate):
     id: UUID
     status: str

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..dependencies import current_user, require_roles
 from ..models import Camera, User, UserRole
-from ..schemas import CameraCreate, CameraRead
+from ..schemas import CameraCreate, CameraRead, CameraZoneUpdate
 
 router = APIRouter()
 
@@ -32,7 +32,7 @@ def list_cameras(db: Session = Depends(get_db), _: User = Depends(current_user))
 @router.patch("/{camera_id}/zone", response_model=CameraRead)
 def update_camera_zone(
     camera_id: UUID,
-    payload: CameraCreate,
+    payload: CameraZoneUpdate,
     db: Session = Depends(get_db),
     _: User = Depends(require_roles(UserRole.admin, UserRole.safety_officer)),
 ) -> Camera:
