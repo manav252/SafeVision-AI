@@ -29,6 +29,24 @@ def test_streamlit_violation_maps_to_detection_payload():
     assert payload["metadata"]["source"] == "streamlit"
 
 
+def test_zero_readings_are_sent_as_zero_not_as_defaults():
+    payload = build_detection_payload(
+        {"violation_type": "gas_risk", "confidence": 0},
+        {"readings": {"oxygen_pct": 0, "methane_lel": 0}},
+    )
+
+    # 0 % oxygen is the most dangerous reading there is; it must not turn into a normal 20.9 %.
+    assert payload["gas_readings"]["oxygen_percent"] == 0
+    assert payload["gas_readings"]["methane_lel"] == 0
+    assert payload["confidence_score"] == 0
+
+
+def test_missing_readings_fall_back_to_normal_air():
+    payload = build_detection_payload({"violation_type": "no_helmet"}, {"readings": {"oxygen_percent": 18.2}})
+    assert payload["gas_readings"]["oxygen_percent"] == 18.2
+    assert build_detection_payload({})["gas_readings"]["oxygen_percent"] == 20.9
+
+
 def test_ppe_violation_maps_to_ppe_status():
     helmet_payload = build_detection_payload({"violation_type": "no_helmet"})
     vest_payload = build_detection_payload({"violation_type": "no_vest"})

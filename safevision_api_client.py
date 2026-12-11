@@ -99,10 +99,10 @@ def build_detection_payload(row: dict[str, Any], gas_context: dict | None = None
             "vest": violation_type != "no_vest",
         },
         "gas_readings": {
-            "methane_lel": float(readings.get("methane_lel") or 0),
-            "co_ppm": float(readings.get("co_ppm") or 0),
-            "h2s_ppm": float(readings.get("h2s_ppm") or 0),
-            "oxygen_percent": float(readings.get("oxygen_pct") or readings.get("oxygen_percent") or 20.9),
+            "methane_lel": _reading(readings, "methane_lel", default=0.0),
+            "co_ppm": _reading(readings, "co_ppm", default=0.0),
+            "h2s_ppm": _reading(readings, "h2s_ppm", default=0.0),
+            "oxygen_percent": _reading(readings, "oxygen_pct", "oxygen_percent", default=20.9),
         },
         "zone_status": {
             "zone_name": zone_name,
@@ -120,8 +120,19 @@ def build_detection_payload(row: dict[str, Any], gas_context: dict | None = None
     }
 
 
+def _reading(readings: dict[str, Any], *keys: str, default: float) -> float:
+    """First reading present under `keys`. A real 0 is kept: 0 % oxygen must not become 20.9 %."""
+    for key in keys:
+        value = readings.get(key)
+        if value is not None and value != "":
+            return float(value)
+    return default
+
+
 def _confidence_score(row: dict[str, Any]) -> float:
-    raw_value = row.get("confidence") or row.get("confidence_score")
+    raw_value = row.get("confidence")
+    if raw_value is None:
+        raw_value = row.get("confidence_score")
     if raw_value is not None:
         try:
             return max(0.0, min(1.0, float(raw_value)))
