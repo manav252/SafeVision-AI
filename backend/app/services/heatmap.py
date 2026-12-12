@@ -1,6 +1,7 @@
 from collections import defaultdict
 
 from ..models import SafetyEvent
+from .risk_engine import risk_level
 
 
 def build_heatmap(events: list[SafetyEvent]) -> dict:
@@ -18,7 +19,7 @@ def build_heatmap(events: list[SafetyEvent]) -> dict:
             {
                 "zone": zone,
                 "risk_score": score,
-                "risk_level": "CRITICAL" if score >= 85 else "HIGH" if score >= 65 else "MEDIUM" if score >= 35 else "LOW",
+                "risk_level": risk_level(score),
                 "event_count": data["events"],
                 "factors": sorted(data["factors"]),
             }

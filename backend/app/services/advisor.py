@@ -1,4 +1,5 @@
 from ..models import SafetyEvent
+from .risk_engine import risk_level
 
 GAS_SIGNALS = ("gas", "methane", "h2s", "co_elevated", "oxygen")
 ZONE_SIGNALS = ("zone", "entry")
@@ -40,7 +41,7 @@ def generate_advisor_summary(events: list[SafetyEvent]) -> dict:
         actions.extend(["Recheck PPE compliance", "Issue worker warning"])
     actions = list(dict.fromkeys(actions))[:5] or ["Notify safety administrator", "Review latest events"]
     return {
-        "risk_level": "CRITICAL" if max_score >= 85 else "HIGH" if max_score >= 65 else "MEDIUM" if max_score >= 35 else "LOW",
+        "risk_level": risk_level(max_score),
         "risk_score": max_score,
         "summary": "SafeVision AI detected correlated safety signals across CCTV, plant context, and operating permits.",
         "recommended_actions": actions,
