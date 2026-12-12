@@ -172,7 +172,7 @@ The endpoint calculates a risk score, creates a safety event, and opens an alert
 
 `GET /reports/safety-report`
 
-The safety report response is export-ready JSON containing event counts, alert counts, recent events, and open alerts.
+The safety report response is export-ready JSON containing event counts, alert counts, the 20 most recent events, and the 20 newest open alerts. Counts cover every stored event and alert. `active_alerts` counts alerts that are not resolved yet (open or acknowledged), the same as `GET /dashboard/summary`.
 
 ## Dashboard
 
