@@ -257,3 +257,11 @@ def test_report_and_dashboard_agree_on_active_alerts(client, auth_headers):
     dashboard = client.get("/api/v1/dashboard/summary", headers=auth_headers).json()
     assert report["active_alerts"] == dashboard["active_alerts"] == 1
     assert report["by_status"] == {"ACKNOWLEDGED": 1}
+
+
+def test_email_is_case_insensitive_for_register_and_login(client, auth_headers):
+    assert _register(client, "Worker.One@Plant.com", "viewer").status_code == 200
+    assert _register(client, "worker.one@plant.com", "viewer").status_code == 409
+
+    login = client.post("/api/v1/auth/login", data={"username": "WORKER.ONE@plant.com", "password": "ChangeMe123"})
+    assert login.status_code == 200

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -17,7 +18,8 @@ def register_user(
     db: Session = Depends(get_db),
     requester: User | None = Depends(optional_current_user),
 ) -> User:
-    if db.query(User).filter(User.email == payload.email).first():
+    email = payload.email.strip().lower()
+    if find_user_by_email(db, email):
         raise HTTPException(status_code=409, detail="Email already registered")
 
     role = payload.role or UserRole.viewer
@@ -32,7 +34,7 @@ def register_user(
             )
 
     user = User(
-        email=payload.email,
+        email=email,
         full_name=payload.full_name,
         role=role,
         hashed_password=hash_password(payload.password),
@@ -45,8 +47,13 @@ def register_user(
 
 @router.post("/login", response_model=Token)
 def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)) -> Token:
-    user = db.query(User).filter(User.email == form.username).first()
+    user = find_user_by_email(db, form.username)
     if not user or not verify_password(form.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     return Token(access_token=create_access_token(user.email, user.role.value))
 
+
+
+def find_user_by_email(db: Session, email: str) -> User | None:
+    """Look up a user ignoring case, so "Admin@Plant.com" and "admin@plant.com" are one account."""
+    return db.query(User).filter(func.lower(User.email) == email.strip().lower()).first()
