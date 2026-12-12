@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Safety report and `/reports/*-summary` counts now cover every event and alert instead of the newest 100, older open alerts are no longer dropped from the report, and `active_alerts` includes acknowledged alerts like the dashboard does.
+- The AI advisor now recommends gas, zone and PPE actions for events created by `POST /detection`, using their stored risk factors.
 - Fixed a 0 % oxygen (or any zero gas) reading being synced to the backend as normal air (20.9 %).
 - Backend sync now logs in again when its token expires instead of pausing until restart, and no longer resends detections that were already accepted when a later one fails.
 - `PATCH /cameras/{id}/zone` takes only `zone_name` and `restricted_zone`; it no longer requires a camera name it ignored. Added camera API tests and docs.
