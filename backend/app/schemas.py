@@ -13,7 +13,7 @@ class Token(BaseModel):
 
 class UserCreate(BaseModel):
     email: EmailStr
-    full_name: str
+    full_name: str = Field(min_length=1, max_length=255)
     password: str = Field(min_length=8)
     role: UserRole = UserRole.viewer
 
@@ -29,14 +29,14 @@ class UserRead(BaseModel):
 
 
 class CameraCreate(BaseModel):
-    name: str
+    name: str = Field(min_length=1, max_length=120)
     stream_url: str | None = None
-    zone_name: str = "Pending Setup"
+    zone_name: str = Field(default="Pending Setup", max_length=120)
     restricted_zone: dict | None = None
 
 
 class CameraZoneUpdate(BaseModel):
-    zone_name: str
+    zone_name: str = Field(min_length=1, max_length=120)
     restricted_zone: dict | None = None
 
 
@@ -50,10 +50,10 @@ class CameraRead(CameraCreate):
 
 class SafetyEventCreate(BaseModel):
     camera_id: UUID | None = None
-    zone_name: str = "Plant"
-    event_type: str
+    zone_name: str = Field(default="Plant", max_length=120)
+    event_type: str = Field(min_length=1, max_length=80)
     message: str
-    worker_id: str | None = None
+    worker_id: str | None = Field(default=None, max_length=120)
     evidence_uri: str | None = None
     metadata_json: dict | None = None
 
@@ -85,14 +85,14 @@ class AlertRead(BaseModel):
 
 
 class PlantSignalCreate(BaseModel):
-    zone_name: str
+    zone_name: str = Field(min_length=1, max_length=120)
     methane_lel: float = 0
     co_ppm: float = 0
     h2s_ppm: float = 0
     oxygen_percent: float = 20.9
-    permit_type: str | None = None
-    equipment_status: str | None = None
-    shift_status: str | None = None
+    permit_type: str | None = Field(default=None, max_length=120)
+    equipment_status: str | None = Field(default=None, max_length=160)
+    shift_status: str | None = Field(default=None, max_length=160)
 
 
 class RiskSummary(BaseModel):
@@ -117,14 +117,14 @@ class GasReadings(BaseModel):
 
 
 class ZoneStatus(BaseModel):
-    zone_name: str = "Plant"
+    zone_name: str = Field(default="Plant", max_length=120)
     restricted_zone_breach: bool = False
 
 
 class DetectionCreate(BaseModel):
     camera_id: UUID | None = None
-    worker_id: str | None = None
-    detection_type: str = "person"
+    worker_id: str | None = Field(default=None, max_length=120)
+    detection_type: str = Field(default="person", max_length=80)
     confidence_score: float = Field(ge=0, le=1)
     ppe_status: PpeStatus = Field(default_factory=PpeStatus)
     gas_readings: GasReadings = Field(default_factory=GasReadings)

@@ -282,3 +282,14 @@ def test_disabled_accounts_cannot_log_in(client, auth_headers):
     assert wrong.status_code == 401
     unknown = client.post("/api/v1/auth/login", data={"username": "nobody@plant.com", "password": "ChangeMe123"})
     assert unknown.status_code == 401
+
+
+def test_values_longer_than_their_columns_are_422(client, auth_headers):
+    long_zone = {"zone_name": "Z" * 121, "event_type": "test", "message": "m"}
+    assert client.post("/api/v1/events/", json=long_zone, headers=auth_headers).status_code == 422
+    long_type = {"zone_name": "Zone A", "event_type": "t" * 81, "message": "m"}
+    assert client.post("/api/v1/events/", json=long_type, headers=auth_headers).status_code == 422
+    camera = {"name": "C" * 121, "zone_name": "Zone A"}
+    assert client.post("/api/v1/cameras/", json=camera, headers=auth_headers).status_code == 422
+    detection = {"confidence_score": 0.9, "worker_id": "W" * 121}
+    assert client.post("/api/v1/detection/", json=detection, headers=auth_headers).status_code == 422
