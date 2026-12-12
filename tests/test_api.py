@@ -221,3 +221,38 @@ def test_acknowledged_alerts_stay_active_until_resolved(client, auth_headers):
 
     client.patch(f"/api/v1/alerts/{alert_id}/resolve", json={"response_notes": "Cleared"}, headers=auth_headers)
     assert client.get("/api/v1/dashboard/summary", headers=auth_headers).json()["active_alerts"] == 0
+
+
+def test_safety_report_counts_every_event_and_keeps_old_open_alerts(client, auth_headers):
+    from backend.app.database import SessionLocal
+    from backend.app.models import Alert, AlertSeverity, AlertStatus, SafetyEvent
+
+    with SessionLocal() as db:
+        old = SafetyEvent(zone_name="Zone A", event_type="gas", message="old", severity=AlertSeverity.high, risk_score=70)
+        db.add(old)
+        db.flush()
+        db.add(Alert(event_id=old.id, title="old open alert", severity=AlertSeverity.high))
+        for _ in range(120):
+            event = SafetyEvent(zone_name="Zone B", event_type="ppe", message="m", severity=AlertSeverity.medium, risk_score=40)
+            db.add(event)
+            db.flush()
+            db.add(Alert(event_id=event.id, title="handled", severity=AlertSeverity.medium, status=AlertStatus.resolved))
+        db.commit()
+
+    body = client.get("/api/v1/reports/safety-report", headers=auth_headers).json()
+    assert body["events"]["total_events"] == 121
+    assert body["events"]["by_type"] == {"gas": 1, "ppe": 120}
+    assert body["alerts"]["total_alerts"] == 121
+    assert body["alerts"]["by_status"] == {"OPEN": 1, "RESOLVED": 120}
+    assert [alert["title"] for alert in body["open_alerts"]] == ["old open alert"]
+    assert len(body["recent_events"]) == 20
+
+
+def test_report_and_dashboard_agree_on_active_alerts(client, auth_headers):
+    alert_id = _open_alert(client, auth_headers)
+    client.patch(f"/api/v1/alerts/{alert_id}/acknowledge", headers=auth_headers)
+
+    report = client.get("/api/v1/reports/alerts-summary", headers=auth_headers).json()
+    dashboard = client.get("/api/v1/dashboard/summary", headers=auth_headers).json()
+    assert report["active_alerts"] == dashboard["active_alerts"] == 1
+    assert report["by_status"] == {"ACKNOWLEDGED": 1}
