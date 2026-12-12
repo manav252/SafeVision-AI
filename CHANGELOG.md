@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The dashboard risk distribution now covers all events, so it adds up to `total_events`.
+- Email addresses are case-insensitive at registration and login.
+- Disabled accounts can no longer log in, and login takes the same time whether or not an email is registered.
+- The Streamlit app and the risk engine share one set of gas alarm levels.
 - Safety report and `/reports/*-summary` counts now cover every event and alert instead of the newest 100, older open alerts are no longer dropped from the report, and `active_alerts` includes acknowledged alerts like the dashboard does.
 - The AI advisor now recommends gas, zone and PPE actions for events created by `POST /detection`, using their stored risk factors.
 - Fixed a 0 % oxygen (or any zero gas) reading being synced to the backend as normal air (20.9 %).
