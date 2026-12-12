@@ -40,3 +40,24 @@ def test_advisor_logic_empty_and_active_events():
 
     assert summary["risk_level"] == "HIGH"
     assert "Verify gas reading" in summary["recommended_actions"]
+
+
+def test_advisor_uses_risk_factors_of_detection_events():
+    event = SafetyEvent(
+        event_type="detection",
+        message="Detection recorded for W-17: missing_helmet, h2s_elevated.",
+        risk_score=45,
+        severity=AlertSeverity.medium,
+        metadata_json={"risk_factors": ["missing_helmet", "h2s_elevated"]},
+    )
+    actions = generate_advisor_summary([event])["recommended_actions"]
+
+    assert actions[:3] == ["Verify gas reading", "Increase ventilation", "Pause hot work"]
+    assert "Recheck PPE compliance" in actions
+    assert "Notify safety administrator" not in actions
+
+
+def test_advisor_handles_events_without_metadata():
+    event = SafetyEvent(event_type="restricted_zone_breach", message="m", risk_score=30, severity=AlertSeverity.low)
+    actions = generate_advisor_summary([event])["recommended_actions"]
+    assert actions[0] == "Clear restricted zone"
