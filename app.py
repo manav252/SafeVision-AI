@@ -18,7 +18,7 @@ from PIL import Image
 
 from canvas_compat import st_canvas
 from detector import SafetyDetector
-from risk_engine import RiskEngine
+from risk_engine import RiskEngine, gas_elevated_reasons
 from safevision_api_client import SafeVisionApiClient
 from utils import (
     DEFAULT_ZONE_COLOR,
@@ -1681,13 +1681,7 @@ def gas_status_text(gas_context: dict | None) -> str:
     equipment_risk = gas_context.get("equipment_status", "Normal") != "Normal"
     shift_risk = gas_context.get("shift_phase", "Stable operations") != "Stable operations"
     audit_risk = gas_context.get("audit_status", "Compliant") != "Compliant"
-    elevated = (
-        readings.get("methane_lel", 0) >= 10
-        or readings.get("co_ppm", 0) >= 35
-        or readings.get("h2s_ppm", 0) >= 10
-        or readings.get("oxygen_pct", 20.9) < 19.5
-        or readings.get("oxygen_pct", 20.9) > 23.5
-    )
+    elevated = bool(gas_elevated_reasons(readings))
     if gas_context.get("fire_detected"):
         return "Emergency Override"
     if elevated and (active_work or equipment_risk or shift_risk or audit_risk):
@@ -2068,13 +2062,7 @@ def gas_elevated(gas_context: dict | None) -> bool:
     if not gas_context:
         return False
     readings = gas_context.get("readings", {})
-    return (
-        readings.get("methane_lel", 0) >= 10
-        or readings.get("co_ppm", 0) >= 35
-        or readings.get("h2s_ppm", 0) >= 10
-        or readings.get("oxygen_pct", 20.9) < 19.5
-        or readings.get("oxygen_pct", 20.9) > 23.5
-    )
+    return bool(gas_elevated_reasons(readings))
 
 
 def build_agent_trace(

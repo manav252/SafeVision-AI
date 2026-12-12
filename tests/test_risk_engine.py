@@ -59,3 +59,12 @@ def test_person_outside_zone_has_no_zone_violation():
     person = Detection("person", 0.9, (300, 300, 340, 400))
     result = RiskEngine().evaluate_frame(1, 0.0, [person], ZONE, fallback_mode=False)
     assert result.score == 0 and result.level == "LOW"
+
+
+def test_gas_elevated_reasons_lists_each_reading_over_its_alarm_level():
+    from risk_engine import gas_elevated_reasons
+
+    assert gas_elevated_reasons({"methane_lel": 2, "co_ppm": 8, "h2s_ppm": 1, "oxygen_pct": 20.9}) == []
+    assert gas_elevated_reasons({"methane_lel": 14, "oxygen_pct": 18.7}) == ["CH4 14% LEL", "O2 18.7%"]
+    assert gas_elevated_reasons({"oxygen_pct": 24.0}) == ["O2 24.0%"]
+    assert gas_elevated_reasons({"co_ppm": 35, "h2s_ppm": 10}) == ["CO 35 ppm", "H2S 10 ppm"]

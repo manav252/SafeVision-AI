@@ -6,6 +6,21 @@ from detector import Detection
 from utils import person_touches_zone
 
 
+def gas_elevated_reasons(readings: dict) -> list[str]:
+    """Readings above their alarm level, e.g. ["CH4 14% LEL", "O2 18.7%"]. Empty means normal air."""
+    reasons = []
+    if readings.get("methane_lel", 0) >= 10:
+        reasons.append(f"CH4 {readings.get('methane_lel')}% LEL")
+    if readings.get("co_ppm", 0) >= 35:
+        reasons.append(f"CO {readings.get('co_ppm')} ppm")
+    if readings.get("h2s_ppm", 0) >= 10:
+        reasons.append(f"H2S {readings.get('h2s_ppm')} ppm")
+    oxygen = readings.get("oxygen_pct", 20.9)
+    if oxygen < 19.5 or oxygen > 23.5:
+        reasons.append(f"O2 {oxygen}%")
+    return reasons
+
+
 @dataclass
 class RiskResult:
     score: int
@@ -210,17 +225,7 @@ class RiskEngine:
         return self.WORKER_REGISTRY[(person_id - 1) % len(self.WORKER_REGISTRY)]
 
     def _gas_elevated_reasons(self, readings: dict) -> list[str]:
-        reasons = []
-        if readings.get("methane_lel", 0) >= 10:
-            reasons.append(f"CH4 {readings.get('methane_lel')}% LEL")
-        if readings.get("co_ppm", 0) >= 35:
-            reasons.append(f"CO {readings.get('co_ppm')} ppm")
-        if readings.get("h2s_ppm", 0) >= 10:
-            reasons.append(f"H2S {readings.get('h2s_ppm')} ppm")
-        oxygen = readings.get("oxygen_pct", 20.9)
-        if oxygen < 19.5 or oxygen > 23.5:
-            reasons.append(f"O2 {oxygen}%")
-        return reasons
+        return gas_elevated_reasons(readings)
 
     def _gas_critical_reasons(self, readings: dict) -> list[str]:
         reasons = []
