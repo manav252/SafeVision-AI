@@ -265,3 +265,20 @@ def test_email_is_case_insensitive_for_register_and_login(client, auth_headers):
 
     login = client.post("/api/v1/auth/login", data={"username": "WORKER.ONE@plant.com", "password": "ChangeMe123"})
     assert login.status_code == 200
+
+
+def test_disabled_accounts_cannot_log_in(client, auth_headers):
+    from backend.app.database import SessionLocal
+    from backend.app.models import User
+
+    _register(client, "former@plant.com", "viewer")
+    with SessionLocal() as db:
+        db.query(User).filter(User.email == "former@plant.com").update({"is_active": False})
+        db.commit()
+
+    login = client.post("/api/v1/auth/login", data={"username": "former@plant.com", "password": "ChangeMe123"})
+    assert login.status_code == 403
+    wrong = client.post("/api/v1/auth/login", data={"username": "former@plant.com", "password": "wrong-password"})
+    assert wrong.status_code == 401
+    unknown = client.post("/api/v1/auth/login", data={"username": "nobody@plant.com", "password": "ChangeMe123"})
+    assert unknown.status_code == 401
