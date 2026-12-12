@@ -307,3 +307,13 @@ def test_events_for_unknown_cameras_are_422(client, auth_headers):
     camera = client.post("/api/v1/cameras/", json={"name": "Gate 1"}, headers=auth_headers).json()
     event["camera_id"] = camera["id"]
     assert client.post("/api/v1/events/", json=event, headers=auth_headers).status_code == 200
+
+
+def test_resolved_alert_cannot_be_acknowledged_again(client, auth_headers):
+    alert_id = _open_alert(client, auth_headers)
+    client.patch(f"/api/v1/alerts/{alert_id}/resolve", json={"response_notes": "Cleared"}, headers=auth_headers)
+
+    response = client.patch(f"/api/v1/alerts/{alert_id}/acknowledge", headers=auth_headers)
+    assert response.status_code == 409
+    alerts = client.get("/api/v1/alerts/", params={"status": "RESOLVED"}, headers=auth_headers).json()
+    assert [alert["id"] for alert in alerts] == [alert_id]

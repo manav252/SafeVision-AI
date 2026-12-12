@@ -28,6 +28,8 @@ def acknowledge_alert(
     alert = db.get(Alert, alert_id)
     if not alert:
         raise HTTPException(status_code=404, detail="Alert not found")
+    if alert.status == AlertStatus.resolved:
+        raise HTTPException(status_code=409, detail="Alert is already resolved")
     alert.status = AlertStatus.acknowledged
     alert.assigned_to = user.email
     db.commit()
