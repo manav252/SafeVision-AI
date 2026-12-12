@@ -10,6 +10,7 @@ from ..schemas import Token, UserCreate, UserRead
 from ..security import create_access_token, hash_password, verify_password
 
 router = APIRouter()
+_DUMMY_HASH = hash_password("not-a-real-password")
 
 
 @router.post("/register", response_model=UserRead)
@@ -48,7 +49,12 @@ def register_user(
 @router.post("/login", response_model=Token)
 def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)) -> Token:
     user = find_user_by_email(db, form.username)
-    if not user or not verify_password(form.password, user.hashed_password):
+    if not user:
+        # Spend the same bcrypt time as a real check so response times don't
+        # reveal which emails have accounts.
+        verify_password(form.password, _DUMMY_HASH)
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
+    if not verify_password(form.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled")
