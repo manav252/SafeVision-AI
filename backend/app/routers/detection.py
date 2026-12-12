@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..dependencies import current_user
+from ..dependencies import current_user, ensure_camera_exists
 from ..models import Alert, SafetyEvent, User
 from ..schemas import DetectionCreate, DetectionRead
 from ..services.risk_engine import classify_severity, score_detection
@@ -16,6 +16,7 @@ def create_detection(
     db: Session = Depends(get_db),
     _: User = Depends(current_user),
 ) -> DetectionRead:
+    ensure_camera_exists(db, payload.camera_id)
     payload_dict = payload.model_dump()
     risk_score, factors = score_detection(payload_dict)
     zone_name = payload.zone_status.zone_name

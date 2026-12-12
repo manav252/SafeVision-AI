@@ -47,3 +47,11 @@ def optional_current_user(
         return None
     user = db.query(User).filter(User.email == payload.get("sub")).first()
     return user if user and user.is_active else None
+
+
+def ensure_camera_exists(db: Session, camera_id) -> None:
+    """Refuse events that point at a camera that does not exist (the foreign key would fail with a 500)."""
+    from .models import Camera
+
+    if camera_id is not None and db.get(Camera, camera_id) is None:
+        raise HTTPException(status_code=422, detail="Unknown camera_id")

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..dependencies import current_user
+from ..dependencies import current_user, ensure_camera_exists
 from ..models import Alert, SafetyEvent, User
 from ..schemas import SafetyEventCreate, SafetyEventRead
 from ..services.risk_engine import classify_severity, score_event
@@ -12,6 +12,7 @@ router = APIRouter()
 
 @router.post("/", response_model=SafetyEventRead)
 def create_event(payload: SafetyEventCreate, db: Session = Depends(get_db), _: User = Depends(current_user)) -> SafetyEvent:
+    ensure_camera_exists(db, payload.camera_id)
     risk_score = score_event(payload.model_dump())
     event = SafetyEvent(
         **payload.model_dump(),

@@ -293,3 +293,17 @@ def test_values_longer_than_their_columns_are_422(client, auth_headers):
     assert client.post("/api/v1/cameras/", json=camera, headers=auth_headers).status_code == 422
     detection = {"confidence_score": 0.9, "worker_id": "W" * 121}
     assert client.post("/api/v1/detection/", json=detection, headers=auth_headers).status_code == 422
+
+
+def test_events_for_unknown_cameras_are_422(client, auth_headers):
+    from uuid import uuid4
+
+    event = {"camera_id": str(uuid4()), "zone_name": "Zone A", "event_type": "test", "message": "m"}
+    response = client.post("/api/v1/events/", json=event, headers=auth_headers)
+    assert response.status_code == 422 and response.json()["detail"] == "Unknown camera_id"
+    detection = {"camera_id": str(uuid4()), "confidence_score": 0.9}
+    assert client.post("/api/v1/detection/", json=detection, headers=auth_headers).status_code == 422
+
+    camera = client.post("/api/v1/cameras/", json={"name": "Gate 1"}, headers=auth_headers).json()
+    event["camera_id"] = camera["id"]
+    assert client.post("/api/v1/events/", json=event, headers=auth_headers).status_code == 200
