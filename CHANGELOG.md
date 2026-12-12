@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A resolved alert can no longer be acknowledged (which reopened it); the endpoint answers 409.
+- Events and detections with an unknown `camera_id`, and text longer than its database column, now get a 422 instead of a 500 on PostgreSQL.
 - The dashboard risk distribution now covers all events, so it adds up to `total_events`.
 - Email addresses are case-insensitive at registration and login.
 - Disabled accounts can no longer log in, and login takes the same time whether or not an email is registered.

@@ -116,9 +116,9 @@ officers only; `404` if the camera does not exist.
 
 ## Alerts
 
-`GET /alerts/`
+`GET /alerts/` (optional `?status=OPEN|ACKNOWLEDGED|RESOLVED`, newest 100)
 
-`PATCH /alerts/{alert_id}/acknowledge`
+`PATCH /alerts/{alert_id}/acknowledge` (admin, safety officer or operator; `409` if the alert is already resolved)
 
 `PATCH /alerts/{alert_id}/resolve` (admin or safety officer)
 
@@ -129,6 +129,8 @@ officers only; `404` if the camera does not exist.
 ```
 
 Returns `409` if the alert is already resolved.
+
+Events and detections that name a `camera_id` that does not exist are refused with `422`, as are text fields longer than their database columns (zone and camera names 120 characters, event types 80).
 
 ## Detection
 
