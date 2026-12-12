@@ -211,6 +211,7 @@ def test_dashboard_total_events_is_not_capped(client, auth_headers):
     body = client.get("/api/v1/dashboard/summary", headers=auth_headers).json()
     assert body["total_events"] == 260
     assert len(body["recent_incidents"]) == 10
+    assert body["risk_distribution"] == {"LOW": 260, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0}
 
 
 def test_acknowledged_alerts_stay_active_until_resolved(client, auth_headers):

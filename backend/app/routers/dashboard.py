@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -17,14 +18,16 @@ def dashboard_summary(db: Session = Depends(get_db), _: User = Depends(current_u
     return DashboardSummary(
         total_events=db.query(SafetyEvent).count(),
         active_alerts=active_alerts,
-        risk_distribution=build_risk_distribution(events),
+        risk_distribution=build_risk_distribution(db),
         recent_incidents=events[:10],
         heatmap_summary=build_heatmap(events),
     )
 
 
-def build_risk_distribution(events: list[SafetyEvent]) -> dict[str, int]:
+def build_risk_distribution(db: Session) -> dict[str, int]:
+    """Events per severity over all events, so the buckets add up to total_events."""
     distribution = {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0}
-    for event in events:
-        distribution[event.severity.value] = distribution.get(event.severity.value, 0) + 1
+    rows = db.query(SafetyEvent.severity, func.count()).group_by(SafetyEvent.severity).all()
+    for severity, count in rows:
+        distribution[severity.value] = count
     return distribution
