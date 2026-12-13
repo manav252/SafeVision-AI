@@ -182,6 +182,27 @@ The safety report response is export-ready JSON containing event counts, alert c
 
 Returns total events, active alerts, risk distribution, recent incidents, and heatmap summary.
 
+## Plant Signals
+
+`POST /plant-signals/` (admin, safety officer or operator)
+
+```json
+{
+  "zone_name": "Tank Farm",
+  "methane_lel": 14,
+  "co_ppm": 8,
+  "h2s_ppm": 1,
+  "oxygen_percent": 20.4,
+  "permit_type": "Hot Work",
+  "equipment_status": "Compressor maintenance",
+  "shift_status": "Handover in progress"
+}
+```
+
+Gas values must be 0 or more, and `oxygen_percent` between 0 and 100. Every field except `zone_name` is optional.
+
+`GET /plant-signals/?zone_name=Tank%20Farm&limit=100` returns the newest readings first (default 100, at most 500).
+
 ## Heatmap
 
 `GET /heatmap/`

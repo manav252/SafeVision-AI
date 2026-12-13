@@ -33,7 +33,7 @@ flowchart TD
 | `detector.py` | YOLOv8/Ultralytics model loading, frame inference, PPE class parsing, and fallback detection behavior. |
 | `risk_engine.py` | Weighted risk scoring and safety event generation for PPE, restricted zones, gas context, permits, equipment, shift state, and emergency context. |
 | `safevision_api_client.py` | Streamlit-to-FastAPI client that syncs newly detected violation rows into the backend. |
-| `backend/app/` | FastAPI backend with authentication, events, alerts, detection intake, reports, dashboard summary, and heatmap APIs. |
+| `backend/app/` | FastAPI backend with authentication, events, alerts, detection intake, plant signals, reports, dashboard summary, and heatmap APIs. |
 | `backend/app/models.py` | SQLAlchemy models for users, cameras, safety events, alerts, and plant signals. |
 | PostgreSQL | Stores users, cameras, safety events, alerts, plant signals, detection metadata embedded in events, and report source data. |
 | Docker Compose | Runs PostgreSQL, FastAPI, and Streamlit together for local full-stack demos. |

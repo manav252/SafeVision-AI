@@ -62,7 +62,7 @@ Worker near restricted zone
 - Explain-this-alert workflow for demo explainability.
 - Plant Risk Heatmap showing zone-level risk.
 - Evidence screenshots and CSV logs.
-- FastAPI backend with authentication, events, alerts, detection intake, reports, dashboard summary, and heatmap APIs.
+- FastAPI backend with authentication, events, alerts, detection intake, plant signals, reports, dashboard summary, and heatmap APIs.
 - Streamlit-to-FastAPI sync for storing demo safety events in PostgreSQL.
 - Docker and GitHub Actions support.
 
