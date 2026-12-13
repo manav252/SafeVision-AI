@@ -86,13 +86,20 @@ class AlertRead(BaseModel):
 
 class PlantSignalCreate(BaseModel):
     zone_name: str = Field(min_length=1, max_length=120)
-    methane_lel: float = 0
-    co_ppm: float = 0
-    h2s_ppm: float = 0
-    oxygen_percent: float = 20.9
+    methane_lel: float = Field(default=0, ge=0)
+    co_ppm: float = Field(default=0, ge=0)
+    h2s_ppm: float = Field(default=0, ge=0)
+    oxygen_percent: float = Field(default=20.9, ge=0, le=100)
     permit_type: str | None = Field(default=None, max_length=120)
     equipment_status: str | None = Field(default=None, max_length=160)
     shift_status: str | None = Field(default=None, max_length=160)
+
+
+class PlantSignalRead(PlantSignalCreate):
+    id: UUID
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RiskSummary(BaseModel):

@@ -4,7 +4,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .database import Base, engine
 from .logging_config import configure_logging
-from .routers import advisor, alerts, auth, cameras, dashboard, detection, events, health, heatmap, reports
+from .routers import (
+    advisor,
+    alerts,
+    auth,
+    cameras,
+    dashboard,
+    detection,
+    events,
+    health,
+    heatmap,
+    plant_signals,
+    reports,
+)
 
 configure_logging()
 settings = get_settings()
@@ -34,4 +46,5 @@ app.include_router(alerts.router, prefix=f"{settings.api_prefix}/alerts", tags=[
 app.include_router(reports.router, prefix=f"{settings.api_prefix}/reports", tags=["Reports"])
 app.include_router(dashboard.router, prefix=f"{settings.api_prefix}/dashboard", tags=["Dashboard"])
 app.include_router(heatmap.router, prefix=f"{settings.api_prefix}/heatmap", tags=["Heatmap"])
+app.include_router(plant_signals.router, prefix=f"{settings.api_prefix}/plant-signals", tags=["Plant Signals"])
 app.include_router(advisor.router, prefix=f"{settings.api_prefix}/advisor", tags=["AI Safety Advisor"])
