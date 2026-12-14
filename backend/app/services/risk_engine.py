@@ -1,6 +1,26 @@
 from ..models import AlertSeverity
 
 
+def score_gas(readings: dict) -> tuple[int, list[str]]:
+    """Points and factors for gas readings at or past their alarm levels."""
+    score = 0
+    factors: list[str] = []
+    if readings.get("methane_lel", 0) >= 10:
+        score += 25
+        factors.append("methane_elevated")
+    if readings.get("co_ppm", 0) >= 35:
+        score += 20
+        factors.append("co_elevated")
+    if readings.get("h2s_ppm", 0) >= 10:
+        score += 25
+        factors.append("h2s_elevated")
+    oxygen = readings.get("oxygen_percent", 20.9)
+    if oxygen < 19.5 or oxygen > 23.5:
+        score += 25
+        factors.append("oxygen_out_of_range")
+    return score, factors
+
+
 def score_detection(payload: dict) -> tuple[int, list[str]]:
     score = 0
     factors: list[str] = []
@@ -18,19 +38,9 @@ def score_detection(payload: dict) -> tuple[int, list[str]]:
     if zone_status.get("restricted_zone_breach", False):
         score += 30
         factors.append("restricted_zone_breach")
-    if gas_readings.get("methane_lel", 0) >= 10:
-        score += 25
-        factors.append("methane_elevated")
-    if gas_readings.get("co_ppm", 0) >= 35:
-        score += 20
-        factors.append("co_elevated")
-    if gas_readings.get("h2s_ppm", 0) >= 10:
-        score += 25
-        factors.append("h2s_elevated")
-    oxygen = gas_readings.get("oxygen_percent", 20.9)
-    if oxygen < 19.5 or oxygen > 23.5:
-        score += 25
-        factors.append("oxygen_out_of_range")
+    gas_score, gas_factors = score_gas(gas_readings)
+    score += gas_score
+    factors.extend(gas_factors)
     if confidence < 0.5:
         factors.append("low_detection_confidence")
 

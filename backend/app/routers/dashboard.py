@@ -6,7 +6,7 @@ from ..database import get_db
 from ..dependencies import current_user
 from ..models import Alert, AlertStatus, SafetyEvent, User
 from ..schemas import DashboardSummary
-from ..services.heatmap import build_heatmap
+from ..services.heatmap import build_heatmap, latest_plant_signals
 
 router = APIRouter()
 
@@ -20,7 +20,7 @@ def dashboard_summary(db: Session = Depends(get_db), _: User = Depends(current_u
         active_alerts=active_alerts,
         risk_distribution=build_risk_distribution(db),
         recent_incidents=events[:10],
-        heatmap_summary=build_heatmap(events),
+        heatmap_summary=build_heatmap(events, latest_plant_signals(db)),
     )
 
 

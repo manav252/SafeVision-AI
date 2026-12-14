@@ -33,3 +33,26 @@ def test_viewers_can_read_but_not_record_plant_signals(client, auth_headers):
     headers = _viewer_headers(client)
     assert client.post("/api/v1/plant-signals/", json={"zone_name": "Z"}, headers=headers).status_code == 403
     assert client.get("/api/v1/plant-signals/", headers=headers).status_code == 200
+
+
+def _heatmap_zones(client, headers):
+    return {z["zone"]: z for z in client.get("/api/v1/heatmap/", headers=headers).json()["zones"]}
+
+
+def test_heatmap_shows_a_zone_whose_latest_gas_reading_is_in_alarm(client, auth_headers):
+    body = {"zone_name": "Tank Farm", "methane_lel": 14, "h2s_ppm": 12}
+    assert client.post("/api/v1/plant-signals/", json=body, headers=auth_headers).status_code == 200
+
+    zone = _heatmap_zones(client, auth_headers)["Tank Farm"]
+    assert zone["risk_score"] == 50
+    assert zone["risk_level"] == "MEDIUM"
+    assert zone["event_count"] == 0
+    assert zone["factors"] == ["h2s_elevated", "methane_elevated"]
+    summary = client.get("/api/v1/dashboard/summary", headers=auth_headers).json()
+    assert "Tank Farm" in {z["zone"] for z in summary["heatmap_summary"]["zones"]}
+
+
+def test_heatmap_uses_only_the_newest_reading_of_each_zone(client, auth_headers):
+    for body in ({"zone_name": "Tank Farm", "methane_lel": 14}, {"zone_name": "Tank Farm", "methane_lel": 2}):
+        assert client.post("/api/v1/plant-signals/", json=body, headers=auth_headers).status_code == 200
+    assert "Tank Farm" not in _heatmap_zones(client, auth_headers)

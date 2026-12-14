@@ -1,6 +1,6 @@
 from backend.app.models import AlertSeverity, SafetyEvent
 from backend.app.services.advisor import generate_advisor_summary
-from backend.app.services.risk_engine import classify_severity, score_detection, score_event
+from backend.app.services.risk_engine import classify_severity, score_detection, score_event, score_gas
 
 
 def test_risk_engine_scores_detection_context():
@@ -16,6 +16,16 @@ def test_risk_engine_scores_detection_context():
     assert score == 95
     assert factors == ["missing_helmet", "missing_vest", "restricted_zone_breach", "methane_elevated"]
     assert classify_severity(score) == AlertSeverity.critical
+
+
+def test_score_gas_flags_each_reading_at_its_alarm_level():
+    assert score_gas({}) == (0, [])
+    assert score_gas({"methane_lel": 9.9, "co_ppm": 34, "h2s_ppm": 9, "oxygen_percent": 19.5}) == (0, [])
+    assert score_gas({"methane_lel": 10, "co_ppm": 35, "h2s_ppm": 10, "oxygen_percent": 18}) == (
+        95,
+        ["methane_elevated", "co_elevated", "h2s_elevated", "oxygen_out_of_range"],
+    )
+    assert score_gas({"oxygen_percent": 24})[1] == ["oxygen_out_of_range"]
 
 
 def test_risk_engine_scores_event_text():
