@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added `POST /plant-signals/` and `GET /plant-signals/` for the zone gas readings and plant context that already had a table but no API.
+- The plant heatmap (and the dashboard heatmap summary) now includes each zone's latest plant signal, so a zone with a gas reading in alarm shows up even without safety events.
 - A resolved alert can no longer be acknowledged (which reopened it); the endpoint answers 409.
 - Events and detections with an unknown `camera_id`, and text longer than its database column, now get a 422 instead of a 500 on PostgreSQL.
 - The dashboard risk distribution now covers all events, so it adds up to `total_events`.

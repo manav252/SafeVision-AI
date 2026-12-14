@@ -221,6 +221,11 @@ Gas values must be 0 or more, and `oxygen_percent` between 0 and 100. Every fiel
 }
 ```
 
+Each zone's score comes from its newest 250 safety events and from its latest plant signal: a zone
+whose most recent gas reading is past an alarm level (CH4 >= 10% LEL, CO >= 35 ppm, H2S >= 10 ppm,
+O2 outside 19.5-23.5%) is listed even with no events, with factors such as `methane_elevated`.
+A newer normal reading clears it. The dashboard's `heatmap_summary` is built the same way.
+
 ## AI Safety Advisor
 
 `GET /advisor/summary`
