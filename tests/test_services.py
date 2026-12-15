@@ -89,7 +89,7 @@ def test_tokens_round_trip_and_reject_tampering_and_expiry(monkeypatch):
     with pytest.raises(ValueError):
         decode_token(token[:-2] + ("AA" if not token.endswith("AA") else "BB"))
     with pytest.raises(ValueError):
-        decode_token(jwt.encode({"sub": "x", "role": "admin"}, "wrong-secret", algorithm="HS256"))
+        decode_token(jwt.encode({"sub": "x", "role": "admin"}, "a-different-secret-that-is-long-enough-for-hs256", algorithm="HS256"))
     expired = {"sub": "x", "role": "admin", "exp": datetime.now(timezone.utc) - timedelta(minutes=1)}
     with pytest.raises(ValueError):
         decode_token(jwt.encode(expired, get_settings().secret_key, algorithm="HS256"))
