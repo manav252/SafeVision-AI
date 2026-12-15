@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from jose import JWTError, jwt
+import jwt
 from passlib.context import CryptContext
 
 from .config import get_settings
@@ -26,6 +26,6 @@ def create_access_token(subject: str, role: str) -> str:
 def decode_token(token: str) -> dict:
     try:
         return jwt.decode(token, get_settings().secret_key, algorithms=["HS256"])
-    except JWTError as exc:
+    except jwt.InvalidTokenError as exc:  # bad signature, expired, malformed
         raise ValueError("Invalid token") from exc
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Login tokens are signed and checked with PyJWT instead of python-jose, which is barely maintained and had two 2024 security advisories (CVE-2024-33663, CVE-2024-33664). Existing tokens stay valid: both libraries produce the same HS256 JWTs.
 - Added `POST /plant-signals/` and `GET /plant-signals/` for the zone gas readings and plant context that already had a table but no API.
 - The plant heatmap (and the dashboard heatmap summary) now includes each zone's latest plant signal, so a zone with a gas reading in alarm shows up even without safety events.
 - A resolved alert can no longer be acknowledged (which reopened it); the endpoint answers 409.

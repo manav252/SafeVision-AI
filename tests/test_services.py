@@ -71,3 +71,27 @@ def test_advisor_handles_events_without_metadata():
     event = SafetyEvent(event_type="restricted_zone_breach", message="m", risk_score=30, severity=AlertSeverity.low)
     actions = generate_advisor_summary([event])["recommended_actions"]
     assert actions[0] == "Clear restricted zone"
+
+
+def test_tokens_round_trip_and_reject_tampering_and_expiry(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    import jwt
+    import pytest
+
+    from backend.app.config import get_settings
+    from backend.app.security import create_access_token, decode_token
+
+    token = create_access_token("user@plant.com", "operator")
+    claims = decode_token(token)
+    assert (claims["sub"], claims["role"]) == ("user@plant.com", "operator")
+
+    with pytest.raises(ValueError):
+        decode_token(token[:-2] + ("AA" if not token.endswith("AA") else "BB"))
+    with pytest.raises(ValueError):
+        decode_token(jwt.encode({"sub": "x", "role": "admin"}, "wrong-secret", algorithm="HS256"))
+    expired = {"sub": "x", "role": "admin", "exp": datetime.now(timezone.utc) - timedelta(minutes=1)}
+    with pytest.raises(ValueError):
+        decode_token(jwt.encode(expired, get_settings().secret_key, algorithm="HS256"))
+    with pytest.raises(ValueError):  # "none" algorithm must not be accepted
+        decode_token(jwt.encode({"sub": "x", "role": "admin"}, None, algorithm="none"))
