@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Passwords are hashed with the `bcrypt` package directly instead of the unmaintained passlib, which also lets `bcrypt` move from 4.0.1 to 5.1.0. Existing password hashes keep working, including passwords longer than bcrypt's 72-byte limit.
 - Backend dependencies updated for known vulnerabilities reported by pip-audit: FastAPI 0.115.6 to 0.168.1 (Starlette 0.41.3 to 1.10), python-multipart 0.0.20 to 0.0.34 and PyJWT to 2.15.1. `pip-audit -r requirements-backend.txt` now reports none.
 - Login tokens are signed and checked with PyJWT instead of python-jose, which is barely maintained and had two 2024 security advisories (CVE-2024-33663, CVE-2024-33664). Existing tokens stay valid: both libraries produce the same HS256 JWTs.
 - Added `POST /plant-signals/` and `GET /plant-signals/` for the zone gas readings and plant context that already had a table but no API.

@@ -95,3 +95,20 @@ def test_tokens_round_trip_and_reject_tampering_and_expiry(monkeypatch):
         decode_token(jwt.encode(expired, get_settings().secret_key, algorithm="HS256"))
     with pytest.raises(ValueError):  # "none" algorithm must not be accepted
         decode_token(jwt.encode({"sub": "x", "role": "admin"}, None, algorithm="none"))
+
+
+def test_password_hashes_from_passlib_still_verify():
+    from backend.app.security import hash_password, verify_password
+
+    # Made by passlib's CryptContext(schemes=["bcrypt"]), which this app used before.
+    old = "$2b$12$EXNiEC.ILUfRrc9w8ZKGO.o/T5qsnBwArMjeBtuYtw9yqAoU2/M1y"
+    assert verify_password("ChangeMe123", old)
+    assert not verify_password("ChangeMe124", old)
+    # passlib cut passwords at bcrypt's 72-byte limit; an 80-character one must still work.
+    old_long = "$2b$12$Vwz/QgEAg1gItmiRcm2gsexIhyFkqxE7i4L0fI6NNTu/sZP2FIcU2"
+    assert verify_password("x" * 80, old_long)
+
+    new = hash_password("ChangeMe123")
+    assert new.startswith("$2b$12$") and verify_password("ChangeMe123", new)
+    assert verify_password("é" * 100, hash_password("é" * 100))
+    assert not verify_password("ChangeMe123", "not-a-hash")
