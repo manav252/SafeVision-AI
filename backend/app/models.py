@@ -68,7 +68,7 @@ class SafetyEvent(Base):
     __tablename__ = "safety_events"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    camera_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), ForeignKey("cameras.id"), nullable=True)
+    camera_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), ForeignKey("cameras.id"), nullable=True, index=True)
     zone_name: Mapped[str] = mapped_column(String(120), default="Plant")
     event_type: Mapped[str] = mapped_column(String(80), index=True)
     severity: Mapped[AlertSeverity] = mapped_column(Enum(AlertSeverity, values_callable=enum_values), default=AlertSeverity.low)
@@ -87,13 +87,13 @@ class Alert(Base):
     __tablename__ = "alerts"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    event_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("safety_events.id"))
+    event_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("safety_events.id"), index=True)
     title: Mapped[str] = mapped_column(String(160))
     severity: Mapped[AlertSeverity] = mapped_column(Enum(AlertSeverity, values_callable=enum_values))
-    status: Mapped[AlertStatus] = mapped_column(Enum(AlertStatus, values_callable=enum_values), default=AlertStatus.open)
+    status: Mapped[AlertStatus] = mapped_column(Enum(AlertStatus, values_callable=enum_values), default=AlertStatus.open, index=True)
     assigned_to: Mapped[str | None] = mapped_column(String(255), nullable=True)
     response_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, onupdate=utc_now)
 
     event: Mapped[SafetyEvent] = relationship(back_populates="alert")

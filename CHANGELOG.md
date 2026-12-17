@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Indexes on `safety_events.camera_id` and on `alerts.event_id`, `status` and `created_at`, which the event and alert lists, the dashboard and the reports filter or sort by, and on `plant_signals.created_at` in `database/schema.sql` to match the models. New databases get them automatically; for an existing one, run the five `CREATE INDEX IF NOT EXISTS` lines added to `database/schema.sql`.
 - `GET /events/` and `GET /alerts/` take `limit` and `offset`, so events and alerts older than the newest 100 can be read, and filters: events by camera, type, severity and `since`; alerts by severity and camera as well as status.
 - Passwords are hashed with the `bcrypt` package directly instead of the unmaintained passlib, which also lets `bcrypt` move from 4.0.1 to 5.1.0. Existing password hashes keep working, including passwords longer than bcrypt's 72-byte limit.
 - Backend dependencies updated for known vulnerabilities reported by pip-audit: FastAPI 0.115.6 to 0.168.1 (Starlette 0.41.3 to 1.10), python-multipart 0.0.20 to 0.0.34 and PyJWT to 2.15.1. `pip-audit -r requirements-backend.txt` now reports none.

@@ -66,5 +66,10 @@ CREATE TABLE IF NOT EXISTS plant_signals (
 
 CREATE INDEX IF NOT EXISTS idx_safety_events_type ON safety_events(event_type);
 CREATE INDEX IF NOT EXISTS idx_safety_events_created_at ON safety_events(created_at);
+CREATE INDEX IF NOT EXISTS idx_safety_events_camera ON safety_events(camera_id);
+CREATE INDEX IF NOT EXISTS idx_alerts_event ON alerts(event_id);
+CREATE INDEX IF NOT EXISTS idx_alerts_status ON alerts(status);
+CREATE INDEX IF NOT EXISTS idx_alerts_created_at ON alerts(created_at);
 CREATE INDEX IF NOT EXISTS idx_plant_signals_zone ON plant_signals(zone_name);
+CREATE INDEX IF NOT EXISTS idx_plant_signals_created_at ON plant_signals(created_at);
 
