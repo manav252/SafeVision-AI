@@ -114,9 +114,17 @@ officers only; `404` if the camera does not exist.
 }
 ```
 
+### List Safety Events
+
+`GET /events/`, newest first. Optional query parameters:
+
+- `camera_id`, `event_type`, `severity` (`LOW|MEDIUM|HIGH|CRITICAL`)
+- `since`: ISO 8601 time; only events at or after it. A time without an offset is read as UTC.
+- `limit` (1-500, default 100) and `offset` (default 0) to page through older events
+
 ## Alerts
 
-`GET /alerts/` (optional `?status=OPEN|ACKNOWLEDGED|RESOLVED`, newest 100)
+`GET /alerts/`, newest first. Optional `status` (`OPEN|ACKNOWLEDGED|RESOLVED`), `severity`, `camera_id` (the camera of the alert's event), and `limit` (1-500, default 100) / `offset` for paging.
 
 `PATCH /alerts/{alert_id}/acknowledge` (admin, safety officer or operator; `409` if the alert is already resolved)
 

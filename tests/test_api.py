@@ -317,3 +317,53 @@ def test_resolved_alert_cannot_be_acknowledged_again(client, auth_headers):
     assert response.status_code == 409
     alerts = client.get("/api/v1/alerts/", params={"status": "RESOLVED"}, headers=auth_headers).json()
     assert [alert["id"] for alert in alerts] == [alert_id]
+
+
+def _post_event(client, headers, **overrides):
+    payload = {"zone_name": "Zone A", "event_type": "no_helmet", "message": "Helmet missing", "metadata_json": {"confidence": 0.9}}
+    payload.update(overrides)
+    response = client.post("/api/v1/events/", json=payload, headers=headers)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_events_list_filters_and_pages(client, auth_headers):
+    camera = client.post("/api/v1/cameras/", json={"name": "Gate cam", "zone_name": "Gate"}, headers=auth_headers).json()
+    _post_event(client, auth_headers, event_type="restricted_zone_entry", camera_id=camera["id"])
+    for _ in range(3):
+        _post_event(client, auth_headers)
+
+    everything = client.get("/api/v1/events/", headers=auth_headers).json()
+    assert len(everything) == 4
+    by_camera = client.get(f"/api/v1/events/?camera_id={camera['id']}", headers=auth_headers).json()
+    assert [event["camera_id"] for event in by_camera] == [camera["id"]]
+    by_type = client.get("/api/v1/events/?event_type=no_helmet", headers=auth_headers).json()
+    assert len(by_type) == 3
+
+    first = client.get("/api/v1/events/?limit=2", headers=auth_headers).json()
+    second = client.get("/api/v1/events/?limit=2&offset=2", headers=auth_headers).json()
+    assert [event["id"] for event in first + second] == [event["id"] for event in everything]
+
+    future = client.get("/api/v1/events/", params={"since": "2999-01-01T00:00:00+05:30"}, headers=auth_headers).json()
+    assert future == []
+    past = client.get("/api/v1/events/", params={"since": "2000-01-01T00:00:00Z"}, headers=auth_headers).json()
+    assert len(past) == 4
+    assert client.get("/api/v1/events/?limit=0", headers=auth_headers).status_code == 422
+    assert client.get("/api/v1/events/?limit=501", headers=auth_headers).status_code == 422
+
+
+def test_alerts_list_filters_by_severity_and_camera_and_pages(client, auth_headers):
+    camera = client.post("/api/v1/cameras/", json={"name": "Gate cam", "zone_name": "Gate"}, headers=auth_headers).json()
+    _post_event(client, auth_headers, event_type="restricted_zone_entry", camera_id=camera["id"])
+    _post_event(client, auth_headers, event_type="gas_permit_risk")
+    _post_event(client, auth_headers, event_type="gas_permit_risk")
+
+    alerts = client.get("/api/v1/alerts/", headers=auth_headers).json()
+    assert len(alerts) == 3
+    severity = alerts[0]["severity"]
+    same_severity = client.get(f"/api/v1/alerts/?severity={severity}", headers=auth_headers).json()
+    assert same_severity and all(alert["severity"] == severity for alert in same_severity)
+    camera_alerts = client.get(f"/api/v1/alerts/?camera_id={camera['id']}", headers=auth_headers).json()
+    assert len(camera_alerts) == 1
+    paged = client.get("/api/v1/alerts/?limit=1&offset=1", headers=auth_headers).json()
+    assert [alert["id"] for alert in paged] == [alerts[1]["id"]]
