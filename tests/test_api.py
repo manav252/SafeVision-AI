@@ -367,3 +367,16 @@ def test_alerts_list_filters_by_severity_and_camera_and_pages(client, auth_heade
     assert len(camera_alerts) == 1
     paged = client.get("/api/v1/alerts/?limit=1&offset=1", headers=auth_headers).json()
     assert [alert["id"] for alert in paged] == [alerts[1]["id"]]
+
+
+def test_viewer_cannot_create_events_or_detections(client, auth_headers):
+    _register(client, "looker@example.com", "viewer")
+    login = client.post("/api/v1/auth/login", data={"username": "looker@example.com", "password": "ChangeMe123"})
+    viewer_headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    event = {"zone_name": "Zone A", "event_type": "gas_permit_risk", "message": "Fake alarm"}
+    assert client.post("/api/v1/events/", json=event, headers=viewer_headers).status_code == 403
+    detection = {"detection_type": "ppe", "confidence_score": 0.9, "ppe_status": {"helmet": False}}
+    assert client.post("/api/v1/detection/", json=detection, headers=viewer_headers).status_code == 403
+    assert client.get("/api/v1/alerts/", headers=auth_headers).json() == []
+    assert client.get("/api/v1/events/", headers=viewer_headers).status_code == 200

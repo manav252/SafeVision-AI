@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..dependencies import current_user, ensure_camera_exists
-from ..models import Alert, SafetyEvent, User
+from ..dependencies import ensure_camera_exists, require_roles
+from ..models import Alert, SafetyEvent, User, UserRole
 from ..schemas import DetectionCreate, DetectionRead
 from ..services.risk_engine import classify_severity, score_detection
 
@@ -14,7 +14,7 @@ router = APIRouter()
 def create_detection(
     payload: DetectionCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(current_user),
+    _: User = Depends(require_roles(UserRole.admin, UserRole.safety_officer, UserRole.operator)),
 ) -> DetectionRead:
     ensure_camera_exists(db, payload.camera_id)
     payload_dict = payload.model_dump()

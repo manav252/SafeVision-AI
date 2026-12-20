@@ -96,7 +96,7 @@ officers only; `404` if the camera does not exist.
 
 ### Create Safety Event
 
-`POST /events/`
+`POST /events/` (admin, safety officer or operator; viewers get `403`)
 
 ```json
 {
@@ -144,7 +144,7 @@ Events and detections that name a `camera_id` that does not exist are refused wi
 
 ### Create Detection Event
 
-`POST /detection/`
+`POST /detection/` (admin, safety officer or operator; viewers get `403`)
 
 ```json
 {
