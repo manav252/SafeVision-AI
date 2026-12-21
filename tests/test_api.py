@@ -380,3 +380,14 @@ def test_viewer_cannot_create_events_or_detections(client, auth_headers):
     assert client.post("/api/v1/detection/", json=detection, headers=viewer_headers).status_code == 403
     assert client.get("/api/v1/alerts/", headers=auth_headers).json() == []
     assert client.get("/api/v1/events/", headers=viewer_headers).status_code == 200
+
+
+def test_concurrent_duplicate_registration_gets_409(client, auth_headers, monkeypatch):
+    from backend.app.routers import auth
+
+    # Simulate a second request that passed the duplicate check before the first committed.
+    monkeypatch.setattr(auth, "find_user_by_email", lambda db, email: None)
+    assert _register(client, "twice@example.com", "viewer").status_code == 200
+    response = _register(client, "twice@example.com", "viewer")
+    assert response.status_code == 409
+    assert client.get("/api/v1/events/", headers=auth_headers).status_code == 200
