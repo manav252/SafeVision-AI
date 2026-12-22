@@ -555,12 +555,15 @@ Downloading an incident report from the Streamlit UI is optional. Detection data
 | Endpoint | Purpose |
 | --- | --- |
 | `/api/v1/auth` | Register users and log in with JWT authentication |
-| `/api/v1/events` | Create and list safety events |
-| `/api/v1/alerts` | List, acknowledge, and manage safety alerts |
-| `/api/v1/detection` | Submit detection metadata, PPE status, gas readings, zone status, confidence, and risk score |
+| `/api/v1/cameras` | Register cameras and set their restricted zones (admin or safety officer) |
+| `/api/v1/events` | Create safety events (operator and above) and list them, filtered by camera, type, severity or time, with paging |
+| `/api/v1/alerts` | List alerts (filtered by status, severity or camera, with paging), acknowledge and resolve them |
+| `/api/v1/detection` | Submit detection metadata, PPE status, gas readings, zone status and confidence (operator and above); returns the risk score |
+| `/api/v1/plant-signals` | Record and list zone gas readings and plant context (permits, equipment, shift) |
 | `/api/v1/reports` | Generate export-ready safety report JSON and event/alert summaries |
 | `/api/v1/dashboard` | Return dashboard summary data such as totals, active alerts, risk distribution, incidents, and heatmap summary |
 | `/api/v1/heatmap` | Return risk heatmap data for plant zones |
+| `/api/v1/advisor` | Recommended safety actions for the latest events |
 | `/api/v1/health` | API health check |
 
 ## API and Documentation
